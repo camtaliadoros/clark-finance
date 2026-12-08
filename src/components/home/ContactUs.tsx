@@ -5,6 +5,7 @@ import { EmailWithIcon } from '../shared/EmailWithIcon';
 import { PhoneNumberWithIcon } from '../shared/PhoneNumberWithIcon';
 import { Section } from '../shared/Section';
 import { SectionTitle } from '../shared/SectionTitle';
+import { wpGet } from '@/lib/wordpress';
 
 type ContactUsContent = {
   contact_section_title: string;
@@ -22,18 +23,7 @@ type ContactUsProps = {
 };
 
 async function fetchContactUsContent() {
-  const res = await fetch(
-    `${process.env.NEXT_PUBLIC_HOST_URL}/contact-us/api/fetchContactUsFormSection`,
-    {
-      next: {
-        revalidate: 86400,
-      },
-    }
-  );
-  if (!res.ok) {
-    throw new Error('Failed to fetch data');
-  }
-  return res.json();
+  return wpGet(`/pages/74?_fields=acf.contact_section_title,acf.book_appointment_label`);
 }
 
 export const ContactUs = async ({ colourScheme }: ContactUsProps) => {

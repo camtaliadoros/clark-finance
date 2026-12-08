@@ -1,10 +1,9 @@
-export const dynamic = 'force-dynamic';
-
 import { Section } from '@/components/shared/Section';
 import { SectionTitle } from '@/components/shared/SectionTitle';
 import { GraphItem, YoastHeadJson } from '@/util/models';
 import { convertWysywyg, replaceWpURL, decodeEntities } from '@/util/utilFunctions';
 import { Metadata } from 'next';
+import { wpGet } from '@/lib/wordpress';
 
 type TcsPageContent = {
   page_title: string;
@@ -13,18 +12,7 @@ type TcsPageContent = {
 };
 
 async function fetchPrivacyPolicyPageContent() {
-  const res = await fetch(
-    `${process.env.NEXT_PUBLIC_HOST_URL}/privacy-policy/api`,
-    {
-      next: {
-        revalidate: 86400,
-      },
-    }
-  );
-  if (!res.ok) {
-    throw new Error('Failed to fetch data');
-  }
-  return res.json();
+  return wpGet(`/pages/148?_fields=acf,yoast_head_json`);
 }
 
 export async function generateMetadata(): Promise<Metadata> {

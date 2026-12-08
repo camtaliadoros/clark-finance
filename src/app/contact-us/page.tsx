@@ -1,10 +1,9 @@
-export const dynamic = 'force-dynamic';
-
 import { ContactUs } from '@/components/home/ContactUs';
 import { Section } from '@/components/shared/Section';
 import { GraphItem, YoastHeadJson } from '@/util/models';
 import { convertWysywyg, replaceWpURL, decodeEntities } from '@/util/utilFunctions';
 import { Metadata } from 'next';
+import { wpGet } from '@/lib/wordpress';
 
 type ContactUsPageContent = {
   complaints_title: string;
@@ -12,24 +11,11 @@ type ContactUsPageContent = {
 };
 
 async function fetchContactUsPageContent() {
-  const res = await fetch(
-    `${process.env.NEXT_PUBLIC_HOST_URL}/contact-us/api`,
-    {
-      next: {
-        revalidate: 86400,
-      },
-    }
-  );
-  if (!res.ok) {
-    throw new Error('Failed to fetch data');
-  }
-  return res.json();
+  return wpGet(`/pages/74?_fields=acf,yoast_head_json`);
 }
 
 export async function generateMetadata(): Promise<Metadata> {
-  const res = await fetch(`${process.env.NEXT_PUBLIC_HOST_URL}/contact-us/api`);
-
-  const data = await res.json();
+  const data = await fetchContactUsPageContent();
 
   const metadata: YoastHeadJson = data.yoast_head_json;
 

@@ -3,6 +3,7 @@ import { ArticleFeatureCard } from '../insights/ArticleFeatureCard';
 import { CaseStudyFeature } from './CaseStudyFeature';
 import { FeaturedCardsWrapper } from './FeaturedCardsWrapper';
 import { Pagination } from './Pagination';
+import { wpGetPaged } from '@/lib/wordpress';
 
 type ArticleListingProp = {
   currentPage: number;
@@ -16,36 +17,14 @@ export type ArticleDataType = {
 };
 
 export const fetchArticlesByPage = async (pageNumber: number) => {
-  const res = await fetch(
-    `${process.env.NEXT_PUBLIC_HOST_URL}/news/api/fetchAllArticles?page=${pageNumber}&per_page=6`,
-    {
-      next: {
-        revalidate: 86400,
-      },
-    }
-  );
-  if (!res.ok) {
-    throw new Error('Failed to fetch data');
-  }
-  return res.json();
+  return wpGetPaged(`/article?page=${pageNumber}&per_page=6&_fields=acf.title,acf.headline,acf.featured_image,date,slug`);
 };
 
 export async function fetchCaseStudiesByPage(
   pageNumber: number,
   items: number
 ) {
-  const res = await fetch(
-    `${process.env.NEXT_PUBLIC_HOST_URL}/case-studies/api/fetchAllCaseStudies?page=${pageNumber}&items=${items}`,
-    {
-      next: {
-        revalidate: 86400,
-      },
-    }
-  );
-  if (!res.ok) {
-    throw new Error('Failed to fetch data');
-  }
-  return res.json();
+  return wpGetPaged(`/case-study?page=${pageNumber}&per_page=${items}&_fields=acf.case_study_title,acf.case_study_excerpt,acf.loan_value,acf.location,acf.featured_image,slug,link`);
 }
 
 export const ArticleListing = async ({

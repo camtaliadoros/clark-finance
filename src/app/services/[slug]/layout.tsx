@@ -1,5 +1,3 @@
-export const dynamic = 'force-dynamic';
-
 import { ServicesTabs } from '@/components/shared/ServicesTabs';
 import { Service, ServicePageContent } from '@/util/models';
 

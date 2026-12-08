@@ -1,22 +1,15 @@
-export const dynamic = 'force-dynamic';
+import { REVALIDATE_SECONDS, wpGet } from '@/lib/wordpress';
+
+// Called from the browser by the menu drawer; cached like the pages
+export const revalidate = 3600;
 
 export async function GET() {
-  const encodedCredentials = btoa(`${process.env.WP_CREDENTIALS}`);
-
-  try {
-    const response = await fetch(
-      `${process.env.WP_ROUTE}/pages?per_page=30&_fields=slug,id,acf.menu_location,acf.menu_position,acf.service_card.homepage_order,acf.page_title,parent`,
-      {
-        headers: {
-          Authorization: `Basic ${encodedCredentials}`,
-          'Content-Type': 'application/json',
-        },
-      }
-    );
-    const data = await response.json();
-
-    return Response.json(data);
-  } catch (e) {
-    throw new Error('There was a problem retrieving the content: ' + e);
-  }
+  const data = await wpGet(
+    `/pages?per_page=30&_fields=slug,id,acf.menu_location,acf.menu_position,acf.service_card.homepage_order,acf.page_title,parent`,
+  );
+  return Response.json(data, {
+    headers: {
+      'Cache-Control': `public, max-age=0, s-maxage=${REVALIDATE_SECONDS}, stale-while-revalidate=86400`,
+    },
+  });
 }

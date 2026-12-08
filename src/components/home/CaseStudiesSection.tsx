@@ -3,21 +3,10 @@ import { Button } from '../shared/Button';
 import { CaseStudyFeature } from '../shared/CaseStudyFeature';
 import { Section } from '../shared/Section';
 import { SectionTitle } from '../shared/SectionTitle';
+import { wpGetPaged } from '@/lib/wordpress';
 
 async function fetchAllCaseStudies() {
-  const res = await fetch(
-    `${process.env.NEXT_PUBLIC_HOST_URL}/case-studies/api/fetchAllCaseStudies?page=1&items=3`,
-    {
-      next: {
-        revalidate: 86400,
-      },
-    }
-  );
-
-  if (!res.ok) {
-    throw new Error('Failed to fetch data');
-  }
-  return res.json();
+  return wpGetPaged(`/case-study?page=1&per_page=3&_fields=acf.case_study_title,acf.case_study_excerpt,acf.loan_value,acf.location,acf.featured_image,slug,link`);
 }
 
 export const CaseStudiesSection = async ({

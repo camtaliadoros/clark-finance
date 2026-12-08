@@ -1,4 +1,5 @@
 import { getImageProps } from 'next/image';
+import { wpGet } from '@/lib/wordpress';
 import { ImageType } from './models';
 
 export const convertWysywyg = (rawContent: string) => {
@@ -13,19 +14,9 @@ export const convertWysywyg = (rawContent: string) => {
 };
 
 export const fetchFeaturedImage = async (imageId: number) => {
-  const res = await fetch(
-    `${process.env.NEXT_PUBLIC_HOST_URL}/api/fetchImage?id=${imageId}`,
-    {
-      next: {
-        revalidate: 86400,
-      },
-    },
+  const imageData = await wpGet<ImageType>(
+    `/media/${imageId}?_fields=source_url,alt_text,id`,
   );
-  if (!res.ok) {
-    throw new Error('Failed to fetch data');
-  }
-
-  const imageData: ImageType = await res.json();
 
   // Served via /api/wp-image (WordPress is behind basic auth). Keeping the
   // original filename preserves the extension for next/image.

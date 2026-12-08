@@ -3,6 +3,7 @@ import { ArticleDataType } from './ArticleListing';
 import { Button } from './Button';
 import { Section } from './Section';
 import { SectionTitle } from './SectionTitle';
+import { wpGetPaged } from '@/lib/wordpress';
 
 type Response = {
   pageData: ArticleDataType[];
@@ -10,18 +11,7 @@ type Response = {
 };
 
 async function fetchAllArticles() {
-  const res = await fetch(
-    `${process.env.NEXT_PUBLIC_HOST_URL}/news/api/fetchAllArticles?page=1&per_page=3`,
-    {
-      next: {
-        revalidate: 86400,
-      },
-    }
-  );
-  if (!res.ok) {
-    throw new Error('Failed to fetch data');
-  }
-  return res.json();
+  return wpGetPaged(`/article?page=1&per_page=3&_fields=acf.title,acf.headline,acf.featured_image,date,slug`);
 }
 
 export const FeaturedArticlesSection = async ({

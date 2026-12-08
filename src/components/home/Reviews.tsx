@@ -3,11 +3,14 @@ import { SectionTitle } from '../shared/SectionTitle';
 import { ReviewCard, type ReviewContent } from './ReviewCard';
 
 async function fetchReviews() {
-  const res = await fetch(`${process.env.NEXT_PUBLIC_HOST_URL}/api/reviews`, {
-    next: {
-      revalidate: 86400,
+  const res = await fetch(
+    `https://maps.googleapis.com/maps/api/place/details/json?place_id=${process.env.NEXT_PUBLIC_MAPS_PLACE_ID}&fields=reviews&key=${process.env.NEXT_PUBLIC_MAPS_KEY}`,
+    {
+      next: {
+        revalidate: 86400,
+      },
     },
-  });
+  );
   if (!res.ok) {
     throw new Error('Failed to fetch data');
   }

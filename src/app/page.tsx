@@ -1,5 +1,3 @@
-export const dynamic = 'force-dynamic';
-
 import { CaseStudiesSection } from '@/components/home/CaseStudiesSection';
 import { ContactUs } from '@/components/home/ContactUs';
 import { HeroBanner } from '@/components/home/HeroBanner';
@@ -9,6 +7,7 @@ import { WhyClarkFinance } from '@/components/home/WhyClarkFinance';
 import { ButtonContentFields, GraphItem, YoastHeadJson } from '@/util/models';
 import { replaceWpURL, decodeEntities } from '@/util/utilFunctions';
 import { Metadata } from 'next/types';
+import { wpGet } from '@/lib/wordpress';
 
 type HomeContent = {
   contact_section_title: string;
@@ -23,22 +22,11 @@ type HomeContent = {
 };
 
 async function fetchHomePageContent() {
-  const res = await fetch(`${process.env.NEXT_PUBLIC_HOST_URL}/api`, {
-    next: {
-      revalidate: 86400,
-    },
-  });
-
-  if (!res.ok) {
-    throw new Error('Failed to fetch data');
-  }
-  return res.json();
+  return wpGet(`/pages/7?_fields=acf,yoast_head_json`);
 }
 
 export async function generateMetadata(): Promise<Metadata> {
-  const res = await fetch(`${process.env.NEXT_PUBLIC_HOST_URL}/api`);
-
-  const data = await res.json();
+  const data = await fetchHomePageContent();
 
   const metadata: YoastHeadJson = data.yoast_head_json;
 
