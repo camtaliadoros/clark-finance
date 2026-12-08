@@ -34,12 +34,17 @@ export const onSuccess = async ({ constants, utils }) => {
     const buildId = (await readFile(join(constants.PUBLISH_DIR, 'BUILD_ID'), 'utf8')).trim();
     const routes = await prerenderedRoutes(constants.PUBLISH_DIR);
 
+    const started = Date.now();
     if (!(await waitUntilLive(baseUrl, buildId))) {
-      console.log(`warm-cache: ${baseUrl} wasn't serving build ${buildId} after 3 minutes; skipped.`);
+      const summary = `${baseUrl} wasn't serving build ${buildId} after 3 minutes; skipped.`;
+      console.log(`warm-cache: ${summary}`);
+      utils.status.show({ title: 'Cache warming skipped', summary });
       return;
     }
+    const waited = Math.round((Date.now() - started) / 1000);
     console.log(`warm-cache: warming ${routes.length} pages on ${baseUrl}`);
-    await warmSite(baseUrl, routes, (line) => console.log(`warm-cache: ${line}`));
+    const { summary } = await warmSite(baseUrl, routes, (line) => console.log(`warm-cache: ${line}`));
+    utils.status.show({ title: 'Cache warmed', summary: `${summary} Waited ${waited}s for ${baseUrl} to go live.` });
   } catch (error) {
     console.log(`warm-cache: skipped (${error.message})`);
     utils.status.show({ title: 'Cache warming skipped', summary: error.message });

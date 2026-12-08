@@ -72,8 +72,7 @@ export const warmSite = async (baseUrl, routes, log = console.log) => {
   });
 
   const slowest = times.length ? Math.max(...times) : 0;
-  log(
-    `Warmed ${routes.length - pageFailures}/${routes.length} pages and ${times.length}/${jobs.length} image variants (slowest ${slowest}ms).`,
-  );
-  return { pageFailures, imageFailures };
+  const summary = `Warmed ${routes.length - pageFailures}/${routes.length} pages and ${times.length}/${jobs.length} image variants (slowest ${slowest}ms).`;
+  log(summary);
+  return { pageFailures, imageFailures, summary };
 };
