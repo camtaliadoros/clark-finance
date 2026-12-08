@@ -1,4 +1,4 @@
-import { optimisedImageUrl } from '@/util/utilFunctions';
+import { HeroBackground } from './HeroBackground';
 import { PageLinkCard } from './PageLinkCard';
 import { Section } from './Section';
 
@@ -19,14 +19,8 @@ export const ArticleWrapper = ({
 }: ArticleWrapperProps) => {
   return (
     <>
-      <div
-        className=' relative flex justify-center items-center bg-cover lg:bg-fixed bg-center'
-        style={{
-          backgroundImage: imageUrl
-            ? `url("${optimisedImageUrl(imageUrl, 1920)}")`
-            : 'null',
-        }}
-      >
+      <div className='relative flex justify-center items-center [clip-path:inset(0)]'>
+        {imageUrl && <HeroBackground src={imageUrl} />}
         <div className='absolute inset-0 bg-navy opacity-50'></div>
         <h1 className='relative text-chalk my-48 z-10'>{title}</h1>
       </div>
