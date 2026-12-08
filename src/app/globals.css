@@ -6,6 +6,24 @@
   .text-balance {
     text-wrap: balance;
   }
+
+  /* AVIF is ~19KB vs ~400KB for the PNG; the plain url() is the fallback for
+     browsers without image-set() type() support */
+  .bg-chequered-bg {
+    background-image: url('/images/chequered-bg.png');
+    background-image: image-set(
+      url('/images/chequered-bg.avif') type('image/avif'),
+      url('/images/chequered-bg.png') type('image/png')
+    );
+  }
+
+  .bg-chequered-flipped {
+    background-image: url('/images/chequered-bg-flipped.png');
+    background-image: image-set(
+      url('/images/chequered-bg-flipped.avif') type('image/avif'),
+      url('/images/chequered-bg-flipped.png') type('image/png')
+    );
+  }
 }
 
 @font-face {

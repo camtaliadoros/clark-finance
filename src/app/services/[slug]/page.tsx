@@ -4,6 +4,7 @@ import { BenefitCard } from '@/components/shared/BenefitCard';
 import { Button } from '@/components/shared/Button';
 import { ContactForm } from '@/components/shared/ContactForm';
 import { ContactUsFormWrapper } from '@/components/shared/ContactUsFormWrapper';
+import { HeroBackground } from '@/components/shared/HeroBackground';
 import { ImageTextBlock } from '@/components/shared/ImageTextBlock';
 import { Section } from '@/components/shared/Section';
 import { SectionTitle } from '@/components/shared/SectionTitle';
@@ -20,7 +21,6 @@ import {
   fetchFeaturedImage,
   replaceWpURL,
   decodeEntities,
-  optimisedImageUrl,
 } from '@/util/utilFunctions';
 import { faArrowAltCircleDown } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -175,12 +175,8 @@ export default async function Service({ params }: PageProps) {
 
   return (
     <>
-      <div
-        className='relative flex md:px-24 items-center bg-cover bg-center lg:bg-fixed'
-        style={{
-          backgroundImage: `url("${optimisedImageUrl(bgImage.source, 1920)}")`,
-        }}
-      >
+      <div className='relative flex md:px-24 items-center [clip-path:inset(0)]'>
+        <HeroBackground src={bgImage.source} />
         <div
           className={`absolute inset-0  ${
             {
