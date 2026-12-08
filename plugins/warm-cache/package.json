@@ -1,0 +1,6 @@
+{
+  "name": "warm-cache",
+  "private": true,
+  "type": "module",
+  "main": "index.js"
+}
