@@ -43,8 +43,15 @@ export const fetchFeaturedImage = async (imageId: number) => {
 // which can't go through <Image>
 export const optimisedImageUrl = (src: string, width: number) => {
   if (src.endsWith('.svg')) return src;
-  return getImageProps({ src, alt: '', width, height: width, quality: 75 })
-    .props.src;
+  const { props } = getImageProps({
+    src,
+    alt: '',
+    width,
+    height: width,
+    quality: 75,
+  });
+  // props.src is the 2x candidate; use the 1x one so `width` is the real size
+  return props.srcSet?.split(' ')[0] ?? props.src;
 };
 
 export const fetchMenuItems = async () => {
