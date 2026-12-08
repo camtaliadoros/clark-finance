@@ -1,5 +1,3 @@
-export const dynamic = 'force-dynamic';
-
 import { ContactUs } from '@/components/home/ContactUs';
 import { BenefitCard } from '@/components/shared/BenefitCard';
 import { Section } from '@/components/shared/Section';
@@ -13,6 +11,7 @@ import {
 } from '@/util/utilFunctions';
 import { Metadata } from 'next';
 import Image from 'next/image';
+import { wpGet } from '@/lib/wordpress';
 
 type AboutUsPageContent = {
   page_title: string;
@@ -48,15 +47,7 @@ type AboutUsPageContent = {
 };
 
 async function fetchAboutUsPageContent() {
-  const res = await fetch(`${process.env.NEXT_PUBLIC_HOST_URL}/about-us/api`, {
-    next: {
-      revalidate: 86400,
-    },
-  });
-  if (!res.ok) {
-    throw new Error('Failed to fetch data');
-  }
-  return res.json();
+  return wpGet(`/pages/88?_fields=acf,yoast_head_json`);
 }
 
 export async function generateMetadata(): Promise<Metadata> {

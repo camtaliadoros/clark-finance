@@ -1,5 +1,3 @@
-export const dynamic = 'force-dynamic';
-
 import { ContactUs } from '@/components/home/ContactUs';
 import { ArticleListing } from '@/components/shared/ArticleListing';
 import { Section } from '@/components/shared/Section';

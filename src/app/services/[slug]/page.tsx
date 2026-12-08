@@ -1,5 +1,3 @@
-export const dynamic = 'force-dynamic';
-
 import { ContactUs } from '@/components/home/ContactUs';
 import { QAWrapper } from '@/components/services/QAWrapper';
 import { BenefitCard } from '@/components/shared/BenefitCard';
@@ -28,6 +26,8 @@ import { faArrowAltCircleDown } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { Metadata } from 'next';
 import Link from 'next/link';
+import { wpGet } from '@/lib/wordpress';
+import { notFound } from 'next/navigation';
 
 type PageProps = {
   params: Promise<Params>;
@@ -38,35 +38,11 @@ type Params = {
 };
 
 const fetchPageContent = async (slug: string) => {
-  const res = await fetch(
-    `${process.env.NEXT_PUBLIC_HOST_URL}/services/api/fetchServicePageContent?slug=${slug}`,
-    {
-      next: {
-        revalidate: 86400,
-      },
-    }
-  );
-
-  if (!res.ok) {
-    throw new Error('Failed to fetch data');
-  }
-  return res.json();
+  return wpGet(`/pages?slug=${encodeURIComponent(slug)}&_fields=acf,slug,link`);
 };
 
 const fetchServiceMetadata = async (slug: string) => {
-  const res = await fetch(
-    `${process.env.NEXT_PUBLIC_HOST_URL}/services/api/fetchServiceMetadata?slug=${slug}`,
-
-    {
-      next: {
-        revalidate: 86400,
-      },
-    }
-  );
-  if (!res.ok) {
-    throw new Error('Failed to fetch data');
-  }
-  return res.json();
+  return wpGet(`/pages?slug=${encodeURIComponent(slug)}&_fields=yoast_head_json`);
 };
 
 export async function generateMetadata({
@@ -75,6 +51,10 @@ export async function generateMetadata({
   const { slug } = await params;
 
   const res = await fetchServiceMetadata(slug);
+
+  if (!res[0]) {
+    notFound();
+  }
 
   const metadata: YoastHeadJson = res[0].yoast_head_json;
 
@@ -141,33 +121,24 @@ export async function generateMetadata({
   };
 }
 
-// export async function generateStaticParams() {
-//   const encodedCredentials = btoa(`${process.env.WP_CREDENTIALS}`);
-
-//   try {
-//     const response = await fetch(
-//       `${process.env.WP_ROUTE}/pages?parent=249&_fields=slug`,
-//       {
-//         headers: {
-//           Authorization: `Basic ${encodedCredentials}`,
-//           'Content-Type': 'application/json',
-//         },
-//       }
-//     );
-
-//     const data = await response.json();
-
-//     return data.map((article: { slug: string }) => ({
-//       slug: article.slug,
-//     }));
-//   } catch (e) {
-//     throw new Error('There was a problem retrieving the content: ' + e);
-//   }
-// }
+// Pre-render every published slug at build time; new ones render on first
+// request and are then cached
+export async function generateStaticParams() {
+  try {
+    const items = await wpGet<{ slug: string }[]>(`/pages?parent=249&per_page=100&_fields=slug`);
+    return items.map(({ slug }) => ({ slug }));
+  } catch {
+    return [];
+  }
+}
 
 export default async function Service({ params }: PageProps) {
   const { slug } = await params;
   const data = await fetchPageContent(slug);
+
+  if (!data[0]) {
+    notFound();
+  }
 
   const content: ServicePageContent = data[0].acf;
 
