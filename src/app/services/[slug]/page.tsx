@@ -22,6 +22,7 @@ import {
   fetchFeaturedImage,
   replaceWpURL,
   decodeEntities,
+  optimisedImageUrl,
 } from '@/util/utilFunctions';
 import { faArrowAltCircleDown } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -206,7 +207,7 @@ export default async function Service({ params }: PageProps) {
       <div
         className='relative flex md:px-24 items-center bg-cover bg-center lg:bg-fixed'
         style={{
-          backgroundImage: `url("${bgImage.source}")`,
+          backgroundImage: `url("${optimisedImageUrl(bgImage.source, 1920)}")`,
         }}
       >
         <div

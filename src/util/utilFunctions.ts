@@ -1,3 +1,4 @@
+import { getImageProps } from 'next/image';
 import { ImageType } from './models';
 
 export const convertWysywyg = (rawContent: string) => {
@@ -26,42 +27,24 @@ export const fetchFeaturedImage = async (imageId: number) => {
 
   const imageData: ImageType = await res.json();
 
-  const encodedCredentials = btoa(`${process.env.WP_CREDENTIALS}`);
-
-  const response = await fetch(imageData.source_url, {
-    headers: {
-      Authorization: `Basic ${encodedCredentials}`,
-      'Content-Type': 'application/json',
-    },
-  });
-  if (!response.ok) throw new Error('Failed to fetch image');
-
-  const arrayBuffer = await response.arrayBuffer();
-  const base64 = btoa(
-    new Uint8Array(arrayBuffer).reduce(
-      (data, byte) => data + String.fromCharCode(byte),
-      '',
-    ),
-  );
-
-  // If svg the mime type should be 'svg+xml', if png, 'image/png'
-  // (Obviously doesn't scale to other image types)
-  let mimeType;
-
-  if (imageData.source_url.endsWith('.svg')) {
-    mimeType = 'svg+xml';
-  } else if (imageData.source_url.endsWith('.png')) {
-    mimeType = 'image/png';
-  } else if (imageData.source_url.endsWith('.jpg')) {
-    mimeType = 'image/jpeg';
-  }
+  // Served via /api/wp-image (WordPress is behind basic auth). Keeping the
+  // original filename preserves the extension for next/image.
+  const filename = imageData.source_url.split('/').pop() || 'image';
 
   const image = {
     altText: imageData.alt_text,
-    source: `data:image/${mimeType};base64,${base64}`,
+    source: `/api/wp-image/${imageId}/${encodeURIComponent(filename)}`,
   };
 
   return image;
+};
+
+// Optimised (resized, WebP/AVIF) URL for images used as CSS backgrounds,
+// which can't go through <Image>
+export const optimisedImageUrl = (src: string, width: number) => {
+  if (src.endsWith('.svg')) return src;
+  return getImageProps({ src, alt: '', width, height: width, quality: 75 })
+    .props.src;
 };
 
 export const fetchMenuItems = async () => {

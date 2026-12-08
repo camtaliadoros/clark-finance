@@ -1,3 +1,4 @@
+import { optimisedImageUrl } from '@/util/utilFunctions';
 import { PageLinkCard } from './PageLinkCard';
 import { Section } from './Section';
 
@@ -21,7 +22,9 @@ export const ArticleWrapper = ({
       <div
         className=' relative flex justify-center items-center bg-cover lg:bg-fixed bg-center'
         style={{
-          backgroundImage: imageUrl ? `url(${imageUrl})` : 'null',
+          backgroundImage: imageUrl
+            ? `url("${optimisedImageUrl(imageUrl, 1920)}")`
+            : 'null',
         }}
       >
         <div className='absolute inset-0 bg-navy opacity-50'></div>
