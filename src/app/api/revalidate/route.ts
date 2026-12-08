@@ -10,6 +10,8 @@ export async function POST(req: Request) {
     return Response.json({ revalidated: false }, { status: 401 });
   }
 
-  revalidateTag(WP_CACHE_TAG, 'max');
+  // Expire immediately: 'max' would serve stale data on the next render, so
+  // the page would be rebuilt with the old content
+  revalidateTag(WP_CACHE_TAG, { expire: 0 });
   return Response.json({ revalidated: true });
 }
