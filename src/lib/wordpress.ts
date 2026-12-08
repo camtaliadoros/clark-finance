@@ -1,3 +1,5 @@
+import { unstable_cache } from 'next/cache';
+
 // Server-side access to the WordPress REST API.
 //
 // Pages used to fetch this site's own /api/* routes over HTTP, which meant
@@ -9,8 +11,26 @@
 export const REVALIDATE_SECONDS = 3600;
 export const WP_CACHE_TAG = 'wordpress';
 
+// The WordPress host's nginx caches REST responses for 5 minutes and ignores
+// no-cache request headers, so a rebuild triggered right after a save would
+// read the old content. When /api/revalidate expires the WordPress tag, this
+// version changes too, so the rebuild requests new URLs that the host hasn't
+// cached. Between saves the URLs stay the same, so the host's cache keeps
+// shielding WordPress (bypassing it on every request overloads the server).
+const getContentVersion = unstable_cache(
+  async () => Date.now().toString(36),
+  ['wordpress-content-version'],
+  { tags: [WP_CACHE_TAG] },
+);
+
 const wpRequest = async (path: string) => {
-  const res = await fetch(`${process.env.WP_ROUTE}${path}`, {
+  let url = `${process.env.WP_ROUTE}${path}`;
+  // A fresh build already rebuilds everything; leave its URLs untouched
+  if (process.env.NEXT_PHASE !== 'phase-production-build') {
+    const separator = path.includes('?') ? '&' : '?';
+    url += `${separator}_v=${await getContentVersion()}`;
+  }
+  const res = await fetch(url, {
     headers: {
       Authorization: `Basic ${btoa(`${process.env.WP_CREDENTIALS}`)}`,
     },
