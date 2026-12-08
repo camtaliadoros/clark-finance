@@ -1,11 +1,10 @@
-export const dynamic = 'force-dynamic';
-
 import { ServiceCards } from '@/components/home/ServiceCards';
 import { SectionTitle } from '@/components/shared/SectionTitle';
 import { GraphItem, YoastHeadJson } from '@/util/models';
 import { replaceWpURL, decodeEntities } from '@/util/utilFunctions';
 import { Metadata } from 'next';
 import { Preload } from '@/components/shared/Preload';
+import { wpGet } from '@/lib/wordpress';
 
 type ServicesPageContent = {
   page_title: string;
@@ -13,21 +12,7 @@ type ServicesPageContent = {
 };
 
 async function fetchPageContent() {
-  const res = await fetch(
-    `${process.env.NEXT_PUBLIC_HOST_URL}/services/api/fetchPageContent`,
-    {
-      next: {
-        revalidate: 86400,
-      },
-    }
-  );
-
-  const resJson = await res.json();
-
-  if (!res.ok) {
-    throw new Error('Failed to fetch data');
-  }
-  return resJson;
+  return wpGet(`/pages/249?_fields=acf,yoast_head_json`);
 }
 
 export async function generateMetadata(): Promise<Metadata> {

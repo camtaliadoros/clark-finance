@@ -1,5 +1,3 @@
-export const dynamic = 'force-dynamic';
-
 import { CaseStudiesSection } from '@/components/home/CaseStudiesSection';
 import { ArticleWrapper } from '@/components/shared/ArticleWrapper';
 import { Button } from '@/components/shared/Button';
@@ -19,39 +17,18 @@ import {
 import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { fetchCaseStudiesPageContent } from '../fetchCaseStudiesPageContent';
+import { wpGet } from '@/lib/wordpress';
 
 type CaseStudyParams = {
   slug: string;
 };
 
 const fetchCaseStudy = async (slug: string) => {
-  const res = await fetch(
-    `${process.env.NEXT_PUBLIC_HOST_URL}/case-studies/api/fetchCaseStudy?slug=${slug}`,
-    {
-      next: {
-        revalidate: 86400,
-      },
-    }
-  );
-  if (!res.ok) {
-    throw new Error('Failed to fetch data');
-  }
-  return res.json();
+  return wpGet(`/case-study?slug=${encodeURIComponent(slug)}&_fields=acf.case_study_title,acf.loan_value,acf.location,acf.the_requirement,acf.the_interesting_stuff,acf.how_we_helped,acf.featured_image`);
 };
 
 const fetchCaseStudyMetadata = async (slug: string) => {
-  const res = await fetch(
-    `${process.env.NEXT_PUBLIC_HOST_URL}/case-studies/api/fetchCaseStudyMetadata?slug=${slug}`,
-    {
-      next: {
-        revalidate: 86400,
-      },
-    }
-  );
-  if (!res.ok) {
-    throw new Error('Failed to fetch data');
-  }
-  return res.json();
+  return wpGet(`/case-study?slug=${encodeURIComponent(slug)}&_fields=yoast_head_json`);
 };
 
 export async function generateMetadata({
@@ -130,29 +107,16 @@ export async function generateMetadata({
   };
 }
 
-// export async function generateStaticParams() {
-//   const encodedCredentials = btoa(`${process.env.WP_CREDENTIALS}`);
-
-//   try {
-//     const response = await fetch(
-//       `${process.env.WP_ROUTE}/case-study?_fields=slug`,
-//       {
-//         headers: {
-//           Authorization: `Basic ${encodedCredentials}`,
-//           'Content-Type': 'application/json',
-//         },
-//       }
-//     );
-
-//     const data = await response.json();
-
-//     return data.map((article: { slug: string }) => ({
-//       slug: article.slug,
-//     }));
-//   } catch (e) {
-//     throw new Error('There was a problem retrieving the content: ' + e);
-//   }
-// }
+// Pre-render every published slug at build time; new ones render on first
+// request and are then cached
+export async function generateStaticParams() {
+  try {
+    const items = await wpGet<{ slug: string }[]>(`/case-study?per_page=100&_fields=slug`);
+    return items.map(({ slug }) => ({ slug }));
+  } catch {
+    return [];
+  }
+}
 
 export default async function CaseStudyDetailPage({
   params,

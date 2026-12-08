@@ -1,6 +1,7 @@
 import { ServicePageContent } from '@/util/models';
 import { Section } from '../shared/Section';
 import { ServiceCard } from './ServiceCard';
+import { wpGet } from '@/lib/wordpress';
 
 type PageProps = {
   classes?: string;
@@ -13,18 +14,7 @@ type Service = {
 };
 
 async function fetchAllServices() {
-  const res = await fetch(
-    `${process.env.NEXT_PUBLIC_HOST_URL}/services/api/fetchServiceCards`,
-    {
-      next: {
-        revalidate: 86400,
-      },
-    }
-  );
-  if (!res.ok) {
-    throw new Error('Failed to fetch data');
-  }
-  return res.json();
+  return wpGet(`/pages?parent=249&_fields=slug,link,acf.service_card.homepage_order,acf.service_card.service_title,acf.service_card.service_excerpt`);
 }
 
 export const ServiceCards = async ({ classes }: PageProps) => {

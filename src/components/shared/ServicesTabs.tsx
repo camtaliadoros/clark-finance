@@ -1,24 +1,13 @@
 import { Service } from '@/util/models';
 import { ServiceTab } from './ServiceTab';
+import { wpGet } from '@/lib/wordpress';
 
 type ServiceTabsProps = {
   activePageSlug: string;
 };
 
 const fetchAllServices = async () => {
-  const res = await fetch(
-    `${process.env.NEXT_PUBLIC_HOST_URL}/services/api/fetchAllServices`,
-    {
-      next: {
-        revalidate: 86400,
-      },
-    }
-  );
-
-  if (!res.ok) {
-    throw new Error('Failed to fetch data');
-  }
-  return res.json();
+  return wpGet(`/pages?parent=249&_fields=slug,link,acf.service_card.service_title,acf.service_card.homepage_order`);
 };
 
 export const ServicesTabs = async ({ activePageSlug }: ServiceTabsProps) => {

@@ -1,5 +1,3 @@
-export const dynamic = 'force-dynamic';
-
 import { RequiredDocsItemCard } from '@/components/decisionInPrinciple/RequiredDocsCard';
 import { ContactUs } from '@/components/home/ContactUs';
 import { Button } from '@/components/shared/Button';
@@ -9,6 +7,7 @@ import { SectionTitle } from '@/components/shared/SectionTitle';
 import { ButtonContentFields, GraphItem, YoastHeadJson } from '@/util/models';
 import { replaceWpURL, decodeEntities } from '@/util/utilFunctions';
 import { Metadata } from 'next';
+import { wpGet } from '@/lib/wordpress';
 
 type DecisionInPrincipleContent = {
   page_title: string;
@@ -40,18 +39,7 @@ export type RequiredDocsItem = {
 };
 
 async function fetchDecisionInPrinciplePageContent() {
-  const res = await fetch(
-    `${process.env.NEXT_PUBLIC_HOST_URL}/decision-in-principle/api`,
-    {
-      next: {
-        revalidate: 86400,
-      },
-    }
-  );
-  if (!res.ok) {
-    throw new Error('Failed to fetch data');
-  }
-  return res.json();
+  return wpGet(`/pages/154?_fields=acf,yoast_head_json`);
 }
 
 export async function generateMetadata(): Promise<Metadata> {
