@@ -15,7 +15,7 @@ export const convertWysywyg = (rawContent: string) => {
 
 export const fetchFeaturedImage = async (imageId: number) => {
   const imageData = await wpGet<ImageType>(
-    `/media/${imageId}?_fields=source_url,alt_text,id`,
+    `/media/${imageId}?_fields=source_url,alt_text,id,media_details`,
   );
 
   // Served via /api/wp-image (WordPress is behind basic auth). Keeping the
@@ -25,6 +25,8 @@ export const fetchFeaturedImage = async (imageId: number) => {
   const image = {
     altText: imageData.alt_text,
     source: `/api/wp-image/${imageId}/${encodeURIComponent(filename)}`,
+    width: imageData.media_details?.width,
+    height: imageData.media_details?.height,
   };
 
   return image;

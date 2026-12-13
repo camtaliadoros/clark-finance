@@ -1,9 +1,9 @@
+import { BannerImage } from '@/components/shared/BannerImage';
 import { ServiceCards } from '@/components/home/ServiceCards';
 import { SectionTitle } from '@/components/shared/SectionTitle';
 import { GraphItem, YoastHeadJson } from '@/util/models';
 import { replaceWpURL, decodeEntities } from '@/util/utilFunctions';
 import { Metadata } from 'next';
-import { Preload } from '@/components/shared/Preload';
 import { wpGet } from '@/lib/wordpress';
 
 type ServicesPageContent = {
@@ -90,21 +90,18 @@ export default async function Services() {
 
   return (
     <>
-      <Preload
-        href='/images/home-banner-raw.webp'
-        as='image'
-        fetchPriority='high'
-      />
       <div
-        className='space-y-4 mb-0 pb-0 bg-hero-image bg-top bg-cover lg:bg-fixed flex flex-col items-center py-32'
+        className='relative [clip-path:inset(0)] space-y-4 mb-0 pb-0 flex flex-col items-center py-32'
         style={{ height: '24rem' }}
       >
+        <BannerImage position='object-top' />
         <SectionTitle
           title={content.page_title}
           lineColour='chalk'
           textColour='chalk'
           alignment='centred'
           subheading={content.subheading}
+          classes='relative'
         />
       </div>
 
