@@ -16,3 +16,8 @@
 # Branch deploy settings
 [context.branch-deploy]
   command = "npm run build"
+
+# After each deploy goes live, pre-request every page and its hero image
+# sizes so the first visitors don't wait for Netlify to resize them.
+[[plugins]]
+  package = "/plugins/warm-cache"
