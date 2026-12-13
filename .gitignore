@@ -39,3 +39,7 @@ next-env.d.ts
 
 # Local Netlify folder
 .netlify
+
+# hero images baked from WordPress at build time (scripts/bake-hero-images.mjs)
+/public/heroes/
+/src/generated/
