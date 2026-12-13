@@ -38,8 +38,8 @@ const config: Config = {
         sourceSansItalic: ['Source Sans Italic', 'sans-serif'],
       },
       backgroundImage: {
-        'hero-image':
-          "linear-gradient(180deg, rgba(0,31,63,0) 0%, rgba(0,31,63,0) 60%, rgba(0,31,63) 100%), linear-gradient(270deg, rgba(0,31,63,0.2) 0%, rgba(0,31,63,0.6) 80%,rgba(0,31,63,0.6) 100%), linear-gradient(180deg, rgba(0,31,63,0) 70%, rgba(0,31,63,0.9) 80%, rgba(0,31,63,1) 100%), url('/images/home-banner-raw.webp')",
+        'banner-overlay':
+          'linear-gradient(180deg, rgba(0,31,63,0) 0%, rgba(0,31,63,0) 60%, rgba(0,31,63) 100%), linear-gradient(270deg, rgba(0,31,63,0.2) 0%, rgba(0,31,63,0.6) 80%,rgba(0,31,63,0.6) 100%), linear-gradient(180deg, rgba(0,31,63,0) 70%, rgba(0,31,63,0.9) 80%, rgba(0,31,63,1) 100%)',
         'building-detail': "url('/images/building-detail-bg.webp')",
         houses:
           "linear-gradient(180deg, rgba(0,31,63,0) 0%, rgba(0,31,63,0) 60%, rgba(0,31,63) 100%), linear-gradient(270deg, rgba(0,31,63,0.2) 0%, rgba(0,31,63,0.6) 80%,rgba(0,31,63,0.6) 100%), url('/images/houses.webp')",

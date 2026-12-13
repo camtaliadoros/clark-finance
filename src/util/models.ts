@@ -114,6 +114,7 @@ export type CaseStudyFeatureContent = {
 export type ImageType = {
   source_url: string;
   alt_text: string;
+  media_details?: { width?: number; height?: number };
 };
 
 export type CaseStudyContent = {

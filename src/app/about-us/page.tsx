@@ -163,9 +163,14 @@ export default async function AboutUs() {
           <Image
             src={featuredImage.source}
             alt={featuredImage.altText}
-            className='md:w-1/3'
-            width={350}
-            height={200}
+            className='md:w-1/3 h-auto'
+            // Real dimensions reserve the right space (no layout shift); it's
+            // the largest element on mobile, so load it straight away
+            width={featuredImage.width ?? 350}
+            height={featuredImage.height ?? 200}
+            sizes='(min-width: 768px) 33vw, 100vw'
+            preload
+            fetchPriority='high'
           />
 
           <div
